@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IKnowWhereYouLive</title>
+  <style>
+    
+  </style>
+</head>
+<!-- hello there curious one -->
+<!-- nothing fancy here -->
+<!-- you may be on your way -->
+<body>
+  <pre style="word-wrap: break-word; white-space: pre-wrap;" id="output" class="result" ></div>
+
+  <script>
+    const output = document.getElementById('output');
+    const button = document.getElementById('locateBtn');
+
+    function getReadablePlatform() {
+      const ua = navigator.userAgent.toLowerCase();
+      const platform = navigator.platform.toLowerCase();
+
+      if (ua.includes('windows')) return 'Windows';
+      if (ua.includes('mac os')) return 'macOS';
+      if (ua.includes('android')) return 'Android';
+      if (ua.includes('iphone') || ua.includes('ipad')) return 'iOS';
+      if (ua.includes('linux')) return 'Linux';
+
+      if (platform.includes('win')) return 'Windows';
+      if (platform.includes('mac')) return 'macOS';
+      if (platform.includes('linux')) return 'Linux';
+
+      return 'Unknown platform';
+    }
+
+    function formatLanguage(lang) {
+      try {
+        return new Intl.DisplayNames([lang], { type: 'language' }).of(lang);
+      } catch {
+        return lang;
+      }
+    }
+
+    const a = async () => {
+      output.innerHTML = '';
+
+      try {
+        const response = await fetch('https://ipapi.co/json/');
+        if (!response.ok)
+          throw new Error('Failed to fetch location data');
+
+        const data = await response.json();
+
+        output.innerHTML = `IP Address: ${data.ip}
+City: ${data.city}
+Region: ${data.region}
+Country: ${data.country_name}
+Latitude: ${data.latitude}
+Longitude: ${data.longitude}
+Preferred Language: ${formatLanguage(navigator.language)}
+Device OS: ${getReadablePlatform()}`;
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    a();
+  </script>
+</body>
+</html>
