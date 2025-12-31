@@ -44,6 +44,25 @@
       }
     }
 
+    function formatUtcOffset(offset) {
+      const sign = offset.startsWith("-") ? "-" : "+";
+      const digits = offset.replace(/[+-]/, "");
+    
+      const hours = digits.slice(0, 2);
+      const minutes = digits.slice(2, 4);
+    
+      return `UTC${sign}${hours}:${minutes}`;
+    }
+
+    function getTimeZoneAbbreviation(timeZone, date = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        timeZoneName: "short"
+      }).formatToParts(date);
+    
+      return parts.find(p => p.type === "timeZoneName")?.value;
+    }
+
     const a = async () => {
       output.innerHTML = '';
 
@@ -61,6 +80,11 @@ Country: ${data.country_name}
 Latitude: ${data.latitude}
 Longitude: ${data.longitude}
 Preferred Language: ${formatLanguage(navigator.language)}
+Local Time: ${new Date().toLocaleTimeString(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit'
+})} (${formatUtcOffset(data.utc_offset)}/${getTimeZoneAbbreviation(data.timezone)})
 Device OS: ${getReadablePlatform()}`;
       } catch (err) {
         console.error(err);
@@ -70,3 +94,4 @@ Device OS: ${getReadablePlatform()}`;
   </script>
 </body>
 </html>
+
