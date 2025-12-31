@@ -16,6 +16,7 @@
   <pre style="word-wrap: break-word; white-space: pre-wrap;" id="output" class="result" ></div>
 
   <script>
+    let locationData = null;
     const output = document.getElementById('output');
     const button = document.getElementById('locateBtn');
 
@@ -63,6 +64,24 @@
       return parts.find(p => p.type === "timeZoneName")?.value;
     }
 
+    function updateOutput() {
+      if (!locationData) return;
+  
+      output.innerHTML = `IP Address: ${locationData.ip}
+City: ${locationData.city}
+Region: ${locationData.region}
+Country: ${locationData.country_name}
+Latitude: ${locationData.latitude}
+Longitude: ${locationData.longitude}
+Preferred Language: ${formatLanguage(navigator.language)}
+Local Time: ${new Date().toLocaleTimeString(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit'
+})} (${formatUtcOffset(locationData.utc_offset)}/${getTimeZoneAbbreviation(locationData.timezone)})
+Device OS: ${getReadablePlatform()}`;
+    }
+
     const a = async () => {
       output.innerHTML = '';
 
@@ -71,21 +90,10 @@
         if (!response.ok)
           throw new Error('Failed to fetch location data');
 
-        const data = await response.json();
+        locationData = await response.json();
 
-        output.innerHTML = `IP Address: ${data.ip}
-City: ${data.city}
-Region: ${data.region}
-Country: ${data.country_name}
-Latitude: ${data.latitude}
-Longitude: ${data.longitude}
-Preferred Language: ${formatLanguage(navigator.language)}
-Local Time: ${new Date().toLocaleTimeString(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-  second: '2-digit'
-})} (${formatUtcOffset(data.utc_offset)}/${getTimeZoneAbbreviation(data.timezone)})
-Device OS: ${getReadablePlatform()}`;
+        updateOutput();
+        setInterval(updateOutput, 1000);
       } catch (err) {
         console.error(err);
       }
@@ -94,4 +102,5 @@ Device OS: ${getReadablePlatform()}`;
   </script>
 </body>
 </html>
+
 
